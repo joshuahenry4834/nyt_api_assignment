@@ -1,0 +1,48 @@
+---
+title: "nyt_api_assignment.qmd"
+author: "Joshua Henry"
+format: html
+editor: visual
+---
+
+## 
+
+## API Selection
+
+I selected the New York Times Most Popular API. This API provides data on the most viewed articles over a selected time period, which can be used to analyze trends in reader engagement.
+
+## Request Details
+
+Endpoint used: <https://api.nytimes.com/svc/mostpopular/v2/viewed/7.json>
+
+Parameter: - api-key (stored securely using an environment variable)
+
+## Approach
+
+The goal of this analysis is to determine which sections of the New York Times produce the most popular articles. I will retrieve data from the API, convert it into a structured format, and analyze the frequency of articles by section.
+
+## Load Libraries
+
+library(httr)
+
+library(jsonlite)
+
+library(dplyr)
+
+api_key \<- Sys.getenv("NYT_API_KEY")
+
+url \<- paste0( "[https://api.nytimes.com/svc/mostpopular/v2/viewed/7.json?api-key=",](https://api.nytimes.com/svc/mostpopular/v2/viewed/7.json?api-key=",) api_key )
+
+response \<- GET(url)
+
+data_json \<- content(response, "text") data \<- fromJSON(data_json, flatten = TRUE)
+
+articles_df \<- data\$results %\>% select(title, section, published_date)
+
+head(articles_df)
+
+## Data Cleaning Notes
+
+The JSON response was flattened to handle nested data. Only relevant columns such as title, section, and published_date were selected. Missing values were minimal and did not significantly affect the results.
+
+articles_df %\>% count(section, sort = TRUE)
